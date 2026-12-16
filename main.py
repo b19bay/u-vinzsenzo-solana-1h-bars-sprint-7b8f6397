@@ -18,10 +18,10 @@ import sys
 # --- strategy parameters (tuned on the dev window, kept off the max) ---
 MEAN_BARS = 24          # rolling-mean lookback for the dip measure
 MIN_CLOSES = 10         # closes needed before the mean is trusted
-DIP = 0.018             # buy when close is this far under the mean
+DIP = 0.022             # buy when close is this far under the mean
 WASHOUT = 0.055         # ... or down this much over six bars
 BOUNCE = 0.008          # latest bar must already be bouncing this much
-TIERS = (0.18, 0.22, 0.235)  # equity fraction by dip depth
+TIERS = (0.16, 0.20, 0.23)   # equity fraction by dip depth
 TIER_STEPS = (0.007, 0.015)  # extra depth that earns the next tier
 HEAT_CAP = 0.90         # max fraction of equity invested at once
 MAX_POSITIONS = 5
