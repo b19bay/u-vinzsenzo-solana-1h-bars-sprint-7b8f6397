@@ -3,7 +3,7 @@
 
 Strategy, in one paragraph: sit in cash until an hourly close sits deep
 under its rolling mean (or has washed out over six bars) and the latest
-bar has stopped falling fast. Buy a depth-tiered slice of equity, cap
+bar is already bouncing off the low. Buy a depth-tiered slice of equity, cap
 total heat and per-name weight under the harness limit, allow one capped
 scale-in tranche if the dip deepens, and leave on a take-profit, a stop,
 or a time stop. An equity-drawdown brake halves new size early and halts
@@ -18,19 +18,19 @@ import sys
 # --- strategy parameters (tuned on the dev window, kept off the max) ---
 MEAN_BARS = 24          # rolling-mean lookback for the dip measure
 MIN_CLOSES = 10         # closes needed before the mean is trusted
-DIP = 0.026             # buy when close is this far under the mean
+DIP = 0.018             # buy when close is this far under the mean
 WASHOUT = 0.055         # ... or down this much over six bars
-FALL_FLOOR = 0.003      # latest bar must be falling slower than this
-TIERS = (0.16, 0.20, 0.23)   # equity fraction by dip depth
+BOUNCE = 0.008          # latest bar must already be bouncing this much
+TIERS = (0.18, 0.22, 0.235)  # equity fraction by dip depth
 TIER_STEPS = (0.007, 0.015)  # extra depth that earns the next tier
 HEAT_CAP = 0.90         # max fraction of equity invested at once
 MAX_POSITIONS = 5
 WEIGHT_CEIL = 0.235     # per-name ceiling, safely under the 25% cap
 SCALE_AT = 0.015        # scale in once when a position is this far under
 SCALE_FRAC = 0.50       # tranche size as a fraction of the first buy
-TAKE_PROFIT = 0.045
-STOP_LOSS = -0.045
-TIME_STOP = 30          # bars
+TAKE_PROFIT = 0.035
+STOP_LOSS = -0.03
+TIME_STOP = 24          # bars
 COOLDOWN = 6            # bars to sit out a name after a stop-out
 BRAKE_DD = 0.012        # halve new size past this equity drawdown
 HALT_DD = 0.03          # stop opening past this equity drawdown
@@ -156,7 +156,7 @@ class Bot:
                 dip = 1.0 - close / mean
                 wash = 1.0 - close / closes[-7] if len(closes) >= 7 else 0.0
                 last_ret = close / closes[-2] - 1.0 if len(closes) >= 2 else 0.0
-                if (dip >= DIP or wash >= WASHOUT) and last_ret >= -FALL_FLOOR:
+                if (dip >= DIP or wash >= WASHOUT) and last_ret >= BOUNCE:
                     candidates.append((max(dip, wash * 0.7), sym, dip))
             candidates.sort(reverse=True)
             open_count = len(positions) - len(selling)
